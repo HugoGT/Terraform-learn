@@ -45,3 +45,27 @@ variable "team" {
   type        = string
   default     = "data-engineering"
 }
+
+# Nueva variable para configurar memoria de la function
+variable "function_memory" {
+  description = "Memoria asignada a la Cloud Function"
+  type        = string
+  default     = "256M"
+
+  validation {
+    condition     = contains(["128M", "256M", "512M", "1G", "2G", "4G"], var.function_memory)
+    error_message = "Memory debe ser: 128M, 256M, 512M, 1G, 2G, o 4G"
+  }
+}
+
+# Nueva variable para timeout
+variable "function_timeout" {
+  description = "Timeout de la Cloud Function en segundos"
+  type        = number
+  default     = 60
+
+  validation {
+    condition     = var.function_timeout >= 1 && var.function_timeout <= 540
+    error_message = "Timeout debe estar entre 1 y 540 segundos"
+  }
+}

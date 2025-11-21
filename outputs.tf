@@ -31,3 +31,31 @@ output "infrastructure_summary" {
     dataset     = google_bigquery_dataset.analytics.dataset_id
   }
 }
+
+# Output: URL de la Cloud Function
+output "function_url" {
+  description = "URL pública de la Cloud Function"
+  value       = google_cloudfunctions2_function.filename_normalizer.service_config[0].uri
+}
+
+# Output: Nombre de la function
+output "function_name" {
+  description = "Nombre de la Cloud Function desplegada"
+  value       = google_cloudfunctions2_function.filename_normalizer.name
+}
+
+# Output: Service Account usado
+output "function_service_account" {
+  description = "Service Account de la Cloud Function"
+  value       = google_service_account.function_sa.email
+}
+
+# Output: Comando curl para probar
+output "test_command" {
+  description = "Comando para probar la Cloud Function"
+  value       = <<-EOT
+    curl -X POST ${google_cloudfunctions2_function.filename_normalizer.service_config[0].uri} \
+      -H "Content-Type: application/json" \
+      -d '{"filename": "Mi Archivo De PRUEBA.txt"}'
+  EOT
+}
