@@ -63,9 +63,9 @@ resource "google_cloudfunctions2_function" "filename_normalizer" {
     timeout_seconds    = 60
 
     environment_variables = {
-      ENVIRONMENT = var.environment
+      ENVIRONMENT     = var.environment
+      GCS_BUCKET_NAME = google_storage_bucket.function_source.name
     }
-
     service_account_email = google_service_account.function_sa.email
   }
 
@@ -85,4 +85,11 @@ resource "google_cloud_run_service_iam_member" "invoker" {
   service  = google_cloudfunctions2_function.filename_normalizer.name
   role     = "roles/run.invoker"
   member   = "allUsers"
+}
+
+# Permisos para que la Cloud Function pueda escribir en el bucket
+resource "google_storage_bucket_iam_member" "function_storage_admin" {
+  bucket = google_storage_bucket.function_source.name
+  role   = "roles/storage.objectCreator"
+  member = "serviceAccount:${google_service_account.function_sa.email}"
 }
