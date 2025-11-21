@@ -8,24 +8,35 @@ terraform {
   }
 }
 
-variable "project_id" {
-  description = "terra-project-478917"
-  type        = string
-}
-
-variable "region" {
-  description = "Región GCP"
-  type        = string
-  default     = "us-central1"
-}
-
 provider "google" {
   project = var.project_id
   region  = var.region
 }
 
-resource "google_storage_bucket" "aut_bucket" {
-  name          = "${var.project_id}-bucket"
+resource "google_storage_bucket" "data_bucket" {
+  name          = "${var.project_id}-${var.environment}-data"
   location      = var.region
-  force_destroy = true
+  force_destroy = var.force_destroy
+
+  versioning {
+    enabled = var.enable_versioning
+  }
+
+  labels = {
+    environment = var.environment
+    managed_by  = "terraform"
+    team        = var.team
+  }
+}
+
+resource "google_bigquery_dataset" "analytics" {
+  dataset_id    = "${var.environment}_analytics"
+  friendly_name = "Analytics Dataset - ${var.environment}"
+  description   = "Dataset para análisis de datos"
+  location      = var.region
+
+  labels = {
+    environment = var.environment
+    managed_by  = "terraform"
+  }
 }
