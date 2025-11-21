@@ -1,12 +1,12 @@
-# Output: URL del bucket creado
+# Output: URL del bucket de la Cloud Function (donde se suben los archivos)
 output "bucket_name" {
-  description = "Nombre del bucket de Cloud Storage creado"
-  value       = google_storage_bucket.data_bucket.name
+  description = "Nombre del bucket de Cloud Storage donde se suben los archivos"
+  value       = google_storage_bucket.function_source.name
 }
 
 output "bucket_url" {
   description = "URL del bucket"
-  value       = google_storage_bucket.data_bucket.url
+  value       = google_storage_bucket.function_source.url
 }
 
 # Output: Información del dataset de BigQuery
@@ -27,7 +27,7 @@ output "infrastructure_summary" {
     project     = var.project_id
     region      = var.region
     environment = var.environment
-    bucket      = google_storage_bucket.data_bucket.name
+    bucket      = google_storage_bucket.function_source.name
     dataset     = google_bigquery_dataset.analytics.dataset_id
   }
 }

@@ -3,7 +3,6 @@ resource "google_project_service" "cloudfunctions" {
   project = var.project_id
   service = "cloudfunctions.googleapis.com"
 
-  # No deshabilitar la API si destruimos este recurso
   disable_on_destroy = false
 }
 
@@ -27,6 +26,14 @@ resource "google_project_service" "cloudrun" {
 resource "google_project_service" "artifactregistry" {
   project = var.project_id
   service = "artifactregistry.googleapis.com"
+
+  disable_on_destroy = false
+}
+
+# Habilitar BigQuery API
+resource "google_project_service" "bigquery" {
+  project = var.project_id
+  service = "bigquery.googleapis.com"
 
   disable_on_destroy = false
 }

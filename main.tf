@@ -8,25 +8,10 @@ terraform {
   }
 }
 
+# Provider can be AWS, Azure, etc
 provider "google" {
   project = var.project_id
   region  = var.region
-}
-
-resource "google_storage_bucket" "data_bucket" {
-  name          = "${var.project_id}-${var.environment}-data"
-  location      = var.region
-  force_destroy = var.force_destroy
-
-  versioning {
-    enabled = var.enable_versioning
-  }
-
-  labels = {
-    environment = var.environment
-    managed_by  = "terraform"
-    team        = var.team
-  }
 }
 
 resource "google_bigquery_dataset" "analytics" {
@@ -39,4 +24,42 @@ resource "google_bigquery_dataset" "analytics" {
     environment = var.environment
     managed_by  = "terraform"
   }
+
+  depends_on = [google_project_service.bigquery]
+}
+
+resource "google_bigquery_table" "uploaded_files" {
+  dataset_id = google_bigquery_dataset.analytics.dataset_id
+  table_id   = "uploaded_files"
+
+  deletion_protection = false
+
+  schema = jsonencode([
+    {
+      name        = "filename"
+      type        = "STRING"
+      mode        = "REQUIRED"
+      description = "Nombre del archivo normalizado"
+    },
+    {
+      name        = "gcs_url"
+      type        = "STRING"
+      mode        = "REQUIRED"
+      description = "URL completa del archivo en Google Cloud Storage"
+    },
+    {
+      name                   = "created_at"
+      type                   = "TIMESTAMP"
+      mode                   = "REQUIRED"
+      description            = "Fecha y hora de creación del registro"
+      defaultValueExpression = "CURRENT_TIMESTAMP()"
+    }
+  ])
+
+  labels = {
+    environment = var.environment
+    managed_by  = "terraform"
+  }
+
+  depends_on = [google_bigquery_dataset.analytics]
 }

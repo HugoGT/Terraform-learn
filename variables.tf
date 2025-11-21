@@ -25,25 +25,11 @@ variable "environment" {
   }
 }
 
-# Variable booleana para configuración
-variable "enable_versioning" {
-  description = "¿Habilitar versionado en el bucket?"
-  type        = bool
-  default     = true
-}
-
 # Variable para destrucción del bucket
 variable "force_destroy" {
   description = "Permite borrar bucket con archivos (solo dev/staging)"
   type        = bool
   default     = false
-}
-
-# Variable para equipo
-variable "team" {
-  description = "Nombre del equipo responsable"
-  type        = string
-  default     = "data-engineering"
 }
 
 # Nueva variable para configurar memoria de la function

@@ -65,6 +65,8 @@ resource "google_cloudfunctions2_function" "filename_normalizer" {
     environment_variables = {
       ENVIRONMENT     = var.environment
       GCS_BUCKET_NAME = google_storage_bucket.function_source.name
+      BQ_DATASET_ID   = google_bigquery_dataset.analytics.dataset_id
+      BQ_TABLE_ID     = google_bigquery_table.uploaded_files.table_id
     }
     service_account_email = google_service_account.function_sa.email
   }
@@ -92,4 +94,17 @@ resource "google_storage_bucket_iam_member" "function_storage_admin" {
   bucket = google_storage_bucket.function_source.name
   role   = "roles/storage.objectCreator"
   member = "serviceAccount:${google_service_account.function_sa.email}"
+}
+
+# Permisos para que la Cloud Function pueda escribir en BigQuery
+resource "google_project_iam_member" "function_bigquery_data_editor" {
+  project = var.project_id
+  role    = "roles/bigquery.dataEditor"
+  member  = "serviceAccount:${google_service_account.function_sa.email}"
+}
+
+resource "google_project_iam_member" "function_bigquery_user" {
+  project = var.project_id
+  role    = "roles/bigquery.user"
+  member  = "serviceAccount:${google_service_account.function_sa.email}"
 }
