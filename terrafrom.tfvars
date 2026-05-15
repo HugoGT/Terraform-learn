@@ -1,4 +1,4 @@
-project_id        = "terra-project-478917"
+project_id        = "ripley"
 region            = "us-central1"
 environment       = "dev"
 enable_versioning = true

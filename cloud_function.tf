@@ -59,7 +59,7 @@ resource "google_cloudfunctions2_function" "filename_normalizer" {
   service_config {
     max_instance_count = 20
     min_instance_count = 0
-    available_memory   = "256M"
+    available_memory   = "512M"
     timeout_seconds    = 60
 
     environment_variables = {
